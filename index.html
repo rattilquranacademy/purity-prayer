@@ -157,7 +157,18 @@ textarea{min-height:90px;resize:vertical}
 .topbar .brand strong{color:var(--teal)}
 @media(max-width:620px){.nav{min-height:84px}.brand-logo{width:auto;height:68px}.nav-note{font-size:11px}}
 </style>
-</head>
+<style id="reveal-anim">
+.js .rv{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s);will-change:opacity,transform}
+.js .rv.rv-left{transform:translateX(-36px)}
+.js .rv.rv-right{transform:translateX(36px)}
+.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .rv{opacity:1!important;transform:none!important;transition:none!important}}
+@keyframes rvup{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes rvright{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.js .hero .rv{opacity:1;transform:none;transition:none;animation:rvup .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
+.js .hero .rv.rv-right{animation-name:rvright;animation-delay:.25s}
+</style>
+<script>document.documentElement.classList.add('js');</script></head>
 <body>
 <header class="topbar">
   <div class="container nav">
@@ -232,7 +243,7 @@ textarea{min-height:90px;resize:vertical}
         <p>Complete the form to submit your child’s registration directly to the Rattil Academy team.</p>
       </div>
       <ul class="form-points">
-        <li>✓ Designed for children ages 8–14</li>
+        <li>✓ Designed for children ages 5–17</li>
         <li>✓ Friendly, practical online lessons</li>
         <li>✓ Questions are welcome</li>
       </ul>
@@ -381,5 +392,43 @@ document.getElementById("thanksClose").addEventListener("click", function(){
   document.getElementById("thanksScreen").classList.remove("show");
 });
 </script>
-</body>
+<script>
+(function(){
+  var sel=[
+    ['.hero .kicker,.hero h1,.hero .hero-copy,.hero .hero-actions','',0.12],
+    ['.hero-poster','rv-right',0],
+    ['.section-head > *','',0.1],
+    ['.learn-card','',0.12],
+    ['.schedule-box','rv-left',0],
+    ['.schedule-copy > *','',0.1],
+    ['.form-intro > div > *,.form-points li','',0.1],
+    ['.registration form','rv-right',0]
+  ];
+  var all=[];
+  sel.forEach(function(r){
+    var groups=new Map();
+    document.querySelectorAll(r[0]).forEach(function(el){
+      var inHero=!!el.closest('.hero');
+      var p=el.parentElement; var n=groups.get(p)||0; groups.set(p,n+1);
+      el.classList.add('rv'); if(r[1]) el.classList.add(r[1]);
+      el.style.setProperty('--d',(n*r[2]).toFixed(2)+'s');
+      if(!inHero) all.push(el);
+    });
+  });
+  var pending=all.slice();
+  function check(){
+    var vh=window.innerHeight||document.documentElement.clientHeight;
+    pending=pending.filter(function(e){
+      var r=e.getBoundingClientRect();
+      if(r.top<vh*0.92 && r.bottom>0){e.classList.add('in');return false;}
+      return true;
+    });
+    if(!pending.length){window.removeEventListener('scroll',check);window.removeEventListener('resize',check);}
+  }
+  window.addEventListener('scroll',check,{passive:true});
+  window.addEventListener('resize',check);
+  window.addEventListener('load',check);
+  setTimeout(check,60);
+})();
+</script></body>
 </html>
